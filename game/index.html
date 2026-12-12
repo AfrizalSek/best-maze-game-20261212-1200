@@ -1,33 +1,118 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<link rel="icon" href="data:,">
-<title>Candi Labyrinth — 5 Depths · 9 Bronze Keys · 5 Golden Gates</title>
+<title>CANDI LABYRINTH — 5 Depths · 9 Bronze Keys · 5 Golden Gates</title>
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #14100b; }
-  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  #dpad { position: fixed; right: 14px; bottom: 14px; width: 148px; height: 100px; display: none; z-index: 5; }
-  #dpad button { position: absolute; width: 46px; height: 46px; border-radius: 10px; border: 2px solid #8a6f3f;
-    background: rgba(38,28,16,.85); color: #f3d98b; font-size: 19px; font-weight: bold; touch-action: none; }
-  #dpad .tl { left: 0; top: 0; } #dpad .fw { left: 51px; top: 0; } #dpad .tr { right: 0; top: 0; }
-  #dpad .sl { left: 0; bottom: 0; } #dpad .bk { left: 51px; bottom: 0; } #dpad .sr { right: 0; bottom: 0; }
-  body.touch #dpad { display: block; }
+  /* The page is a dark temple wall behind one full-screen canvas.
+     Every visible control the game itself draws — maze view, prasasti
+     minimap, timer, steps, keys — lives on that canvas; the markup
+     below only frames it and offers touch buttons on touch devices. */
+  :root {
+    --stone-deep: #17100a;
+    --stone-face: #2b2013;
+    --bronze: #c98f3d;
+    --gold: #f2c14e;
+    --parchment: #e8d5a8;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--stone-deep);
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    color: var(--parchment);
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #game {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    display: block;
+    touch-action: none;
+  }
+  /* Status line for assistive tech: the game narrates pickups and
+     gates here; sighted players read the same news on the canvas. */
+  #status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  /* Touch pad: six carved-stone buttons in two rows — turn, step,
+     strafe. Hidden until the game marks the body as a touch device,
+     so desktop players see only the game. */
+  #dpad {
+    position: fixed;
+    left: 50%;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    display: none;
+    grid-template-columns: repeat(3, 64px);
+    grid-auto-rows: 56px;
+    gap: 8px;
+    z-index: 5;
+  }
+  body.touch #dpad { display: grid; }
+  #dpad button {
+    appearance: none;
+    border: 2px solid var(--bronze);
+    border-radius: 10px;
+    background: linear-gradient(180deg, #3a2b17 0%, var(--stone-face) 55%, #1e150c 100%);
+    color: var(--gold);
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: none;
+    box-shadow: 0 3px 0 #0d0803, inset 0 1px 0 rgba(242, 193, 78, 0.35);
+  }
+  #dpad button:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #0d0803, inset 0 1px 0 rgba(242, 193, 78, 0.35);
+    background: linear-gradient(180deg, #4a371d 0%, #332512 55%, #241a0e 100%);
+  }
+  #dpad button:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+  /* Narrow portrait phones get slightly smaller stones so the pad
+     never crowds the minimap the canvas draws above it. */
+  @media (max-width: 430px) {
+    #dpad {
+      grid-template-columns: repeat(3, 56px);
+      grid-auto-rows: 50px;
+      gap: 6px;
+    }
+    #dpad button { font-size: 20px; }
+  }
 </style>
 </head>
 <body>
-<canvas id="game" aria-label="Candi Labyrinth: a first-person 3D stone temple maze game. Explore five depths, gather bronze keys, open the locked gates, and escape through the golden gate while your stone map fills in."></canvas>
-<div id="dpad" aria-hidden="true">
-  <button class="tl" data-act="turnL">⟲</button>
-  <button class="fw" data-act="fwd">▲</button>
-  <button class="tr" data-act="turnR">⟳</button>
-  <button class="sl" data-act="strafeL">◀</button>
-  <button class="bk" data-act="back">▼</button>
-  <button class="sr" data-act="strafeR">▶</button>
-</div>
+<canvas id="game"></canvas>
 <p id="status" role="status" aria-live="polite"></p>
-<script type="module" src="./src/main.js"></script>
+<nav id="dpad" aria-label="Movement">
+  <button type="button" data-act="turnL" aria-label="Turn left">&#8634;</button>
+  <button type="button" data-act="fwd" aria-label="Step forward">&#8593;</button>
+  <button type="button" data-act="turnR" aria-label="Turn right">&#8635;</button>
+  <button type="button" data-act="strafeL" aria-label="Strafe left">&#8592;</button>
+  <button type="button" data-act="back" aria-label="Step back">&#8595;</button>
+  <button type="button" data-act="strafeR" aria-label="Strafe right">&#8594;</button>
+</nav>
+<script src="src/main.js"></script>
 </body>
 </html>
