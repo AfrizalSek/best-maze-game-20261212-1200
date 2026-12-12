@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="icon" href="data:,">
+<title>Candi Labyrinth — 5 Depths · 9 Bronze Keys · 5 Golden Gates</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #14100b; }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #dpad { position: fixed; right: 14px; bottom: 14px; width: 148px; height: 100px; display: none; z-index: 5; }
+  #dpad button { position: absolute; width: 46px; height: 46px; border-radius: 10px; border: 2px solid #8a6f3f;
+    background: rgba(38,28,16,.85); color: #f3d98b; font-size: 19px; font-weight: bold; touch-action: none; }
+  #dpad .tl { left: 0; top: 0; } #dpad .fw { left: 51px; top: 0; } #dpad .tr { right: 0; top: 0; }
+  #dpad .sl { left: 0; bottom: 0; } #dpad .bk { left: 51px; bottom: 0; } #dpad .sr { right: 0; bottom: 0; }
+  body.touch #dpad { display: block; }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Candi Labyrinth: a first-person 3D stone temple maze game. Explore five depths, gather bronze keys, open the locked gates, and escape through the golden gate while your stone map fills in."></canvas>
+<div id="dpad" aria-hidden="true">
+  <button class="tl" data-act="turnL">⟲</button>
+  <button class="fw" data-act="fwd">▲</button>
+  <button class="tr" data-act="turnR">⟳</button>
+  <button class="sl" data-act="strafeL">◀</button>
+  <button class="bk" data-act="back">▼</button>
+  <button class="sr" data-act="strafeR">▶</button>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
